@@ -6,6 +6,8 @@ public class PlayerPickup : MonoBehaviour
     [Header("직접 연결")]
     [SerializeField] private Animator animator;
     [SerializeField] private PlayerController playerController;
+    [SerializeField] private InteractionUI interactionUI;
+
     [Header("아이템 탐색")]
     [SerializeField] private float detectionRadius = 2f;
 
@@ -13,8 +15,84 @@ public class PlayerPickup : MonoBehaviour
     [SerializeField] private float pickupDuration = 1.2f;
     [SerializeField] private float pickupMoment = 0.55f;
 
+
+    private Door targetDoor;
+    private NPC targetNPC;
     private PickupItem targetItem;
     private bool isPickingUp;
+
+    private Door FindClosestDoor()
+    {
+        Collider[] colliders = Physics.OverlapSphere(transform.position, detectionRadius, ~0,QueryTriggerInteraction.Collide);
+        Door closestDoor=null ;
+        float closestDistance = Mathf.Infinity;
+
+        foreach (Collider targetCollider in colliders)
+        {
+            Door door = targetCollider.GetComponentInParent<Door>();
+            if (door == null) continue;
+            float distance = Vector3.Distance(transform.position, door. transform.position);
+            if (distance < closestDistance)
+            {
+                closestDistance= distance;
+                closestDoor = door;
+            }
+        }
+        return closestDoor;
+    }
+    private NPC FindClosestNPC()
+    {
+        Collider[] colliders = Physics.OverlapSphere(transform.position, detectionRadius, ~0, QueryTriggerInteraction.Collide);
+        NPC closestNPC = null;
+        float closestDistrance = Mathf.Infinity;
+
+        foreach (Collider targetCollider in colliders)
+        {
+            NPC npc = targetCollider.GetComponentInParent<NPC>();
+            if (npc == null) continue;
+            float distrance = Vector3.Distance(transform.position, npc.transform.position);
+            if (distrance < closestDistrance)
+            {
+                closestDistrance= distrance;
+                closestNPC= npc;
+            }
+        }
+        return closestNPC;
+    }
+    private void ShowGuide()
+    {
+        if (targetItem != null)
+        {
+            interactionUI.ShowGuide("[E]" + targetItem.GetItemName() + "줍기");
+        }
+        else if (targetDoor != null)
+        {
+            interactionUI.ShowGuide(targetDoor.GetGuideText());
+        }
+        else if (targetNPC != null)
+        {
+            interactionUI.ShowGuide(targetNPC.GetGuideText());
+        }
+        else
+        {
+            interactionUI.HideGuide();
+        }
+        }
+    private void Interact()
+    {
+        if (targetItem != null)
+        {
+            StartCoroutine(PickupAnimation());
+        }
+        else if (targetDoor != null)
+        {
+            targetDoor.Interact();
+        }
+        else if (targetNPC != null)
+        {
+            interactionUI.ShowDialogue(targetNPC.GetNPCName(), targetNPC.GetMessage());
+        }
+    }
     private PickupItem FindClosestItem()
     {
         Collider[] colliders = Physics.OverlapSphere(transform.position, detectionRadius, ~0, QueryTriggerInteraction.Collide); //구체의 충돌체를 만든다.
@@ -37,9 +115,11 @@ public class PlayerPickup : MonoBehaviour
         }
         return closestItem;
     }
+
     private IEnumerator PickupAnimation()
     {
         isPickingUp = true;
+        interactionUI.HideGuide();
 
         //현재 찾은 아이템을 저장한다.
         PickupItem itemToCollect = targetItem;
@@ -75,25 +155,26 @@ public class PlayerPickup : MonoBehaviour
         playerController.ChangeState(PlayerState.Normal);
 
         targetItem = null;
+        targetDoor = null;
+        targetNPC = null;
         isPickingUp = false;
     }
     void Update()
     {
         if (isPickingUp) return;
 
-        //Player 주변에서 가장 가까운 아이템을 찾는다.
         targetItem = FindClosestItem();
+        targetDoor = FindClosestDoor();
+        targetNPC = FindClosestNPC();
 
-        if (targetItem == null) return;
-
+        ShowGuide();
         Keyboard keyboard = Keyboard.current;
 
         if (keyboard == null) return;
-
-        //가까운 아이템이 있을 때 E키로 줍는다.
+        if (targetItem == null && targetDoor == null && targetNPC == null) return;
         if (keyboard.eKey.wasPressedThisFrame)
         {
-            StartCoroutine(PickupAnimation());
+            Interact();
         }
     }
 }

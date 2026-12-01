@@ -55,13 +55,12 @@ public class PlayerController : MonoBehaviour
         Vector3 cameraForward = cameraTransform.forward;
         Vector3 cameraRight = cameraTransform.right;
         //카메라 위아래 기울기는 이동에 사용 하지 않는다
-
         cameraForward.y = 0;
         cameraRight.y = 0;
         cameraForward.Normalize();
         cameraRight.Normalize();
         //3카메라 기준 이동 방향
-        Vector3 moveDirction = cameraForward * input.y + cameraRight * input.y;
+        Vector3 moveDirction = cameraForward * input.y + cameraRight * input.x;
         moveDirction = Vector3.ClampMagnitude(moveDirction, 1f);
         //4Shift 달리기
         bool isRunning = keyboard.leftShiftKey.isPressed;
