@@ -6,6 +6,7 @@ public enum PlayerState
 {
     Normal,
     Pickup,
+    inventory
 }
 
 public class PlayerController : MonoBehaviour
@@ -102,5 +103,9 @@ public class PlayerController : MonoBehaviour
             verticalVeolcity += gravity * Time.deltaTime;
         }
         controller.Move(Vector3.up * verticalVeolcity * Time.deltaTime); //컨트롤러에 이동 방향과 속도를 준다
+    }
+    public bool IsNormalState()
+    {
+        return currentState == PlayerState.Normal;
     }
 }
