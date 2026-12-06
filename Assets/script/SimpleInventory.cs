@@ -24,6 +24,8 @@ public class SimpleInventory : MonoBehaviour
     private bool isOpen;
     [SerializeField]private int selectedIndex=-1;
 
+    private AchievementManager achievementManager;
+
     void Start()
     {
         UpdateUI();
@@ -79,6 +81,7 @@ public class SimpleInventory : MonoBehaviour
     {
         playerController = GetComponent<PlayerController>();
         playerPickup = GetComponent<PlayerPickup>();
+        achievementManager = FindFirstObjectByType<AchievementManager>();
 
         if (Camera.main != null)
         {
@@ -189,8 +192,12 @@ public class SimpleInventory : MonoBehaviour
         {
             selectedItemText.text = item.itemName + "은(는) 사용 할 수 없습니다."; return;
         }
-
         playerHealth.Heal(healAmount);
+
+        if (achievementManager != null)
+        {
+            achievementManager.ItemUsed(item.itemName);
+        }
         RemoveItem(item.itemName, 1);
     }
     public void DropSelectedItem()
@@ -198,6 +205,13 @@ public class SimpleInventory : MonoBehaviour
         if (selectedIndex < 0 || selectedIndex >= items.Count) return;
 
         string itemName = items[selectedIndex].itemName;
+        if (RemoveItem(itemName,1))
+        {
+            if(achievementManager != null)
+            {
+                achievementManager.ItemDropped();
+            }
+        }
         RemoveItem(itemName, 1);
     }
     public int GetItemAmount(string itemName)              //인벤토리 내의 수량 확인 함수
