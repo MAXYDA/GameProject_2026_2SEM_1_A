@@ -21,6 +21,18 @@ public class PlayerHealth : MonoBehaviour
     {
         healthText.text = "HP " + currentHealth + "/" + maxHealth;
     }
+    public bool IsDead()
+    {
+        return currentHealth <= 0;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (IsDead()) return;
+
+        currentHealth = Mathf.Max(0, currentHealth - damage);
+        UpdateHealthText();
+    }
     void Start()
     {
         currentHealth = Mathf.Clamp(startingHealth, 0, maxHealth);
